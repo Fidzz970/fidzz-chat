@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>FIDZZ CHAT — Real-Time & AI Agent</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Splash / Loading Screen -->
+  <div id="splash-screen" class="overlay-screen">
+    <div class="glass-card splash-box">
+      <div class="logo-3d">F</div>
+      <h1>FIDZZ CHAT</h1>
+      <p>100% Gratis • Real-Time • AI Integrated</p>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- Maintenance Gate (Terkunci saat maintenance aktif) -->
+  <div id="maintenance-screen" class="overlay-screen hidden">
+    <div class="glass-card maintenance-box">
+      <div class="maintenance-icon">🛠️</div>
+      <h2>Sedang Maintenance</h2>
+      <p id="maintenance-message">
+        FIDZZ CHAT sedang dalam pemeliharaan untuk peningkatan fitur dan keamanan.
+      </p>
+      <a
+        id="maintenance-wa-link"
+        href="https://whatsapp.com/channel/0029Vb9QHXBKrWR0nkQjp11Q"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-wa"
+      >
+        Gabung Saluran WhatsApp Resmi
+      </a>
+      <small>Ikuti saluran di atas untuk info saat aplikasi dibuka kembali.</small>
+    </div>
+  </div>
+
+  <!-- Auth Screen (Nomor Telepon + Password, Tanpa SMS OTP) -->
+  <div id="auth-screen" class="overlay-screen hidden">
+    <div class="glass-card auth-box">
+      <div class="brand-header">
+        <div class="logo-3d small">F</div>
+        <h2>FIDZZ CHAT</h2>
+        <p id="auth-subtitle">Masuk dengan nomor telepon & password</p>
+      </div>
+
+      <div class="tab-switch">
+        <button id="tab-login" class="active" type="button">Masuk</button>
+        <button id="tab-register" type="button">Daftar</button>
+      </div>
+
+      <form id="auth-form">
+        <div class="input-group">
+          <label>Nomor Telepon (Indonesia +62)</label>
+          <input id="auth-phone" type="tel" placeholder="083897823850" required />
+        </div>
+
+        <div id="register-fields" class="hidden">
+          <div class="input-group">
+            <label>Username</label>
+            <input id="auth-username" type="text" placeholder="fidzz" />
+          </div>
+          <div class="input-group">
+            <label>Nama Tampilan</label>
+            <input id="auth-name" type="text" placeholder="Fidzz Kece" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input id="auth-password" type="password" placeholder="Minimal 6 karakter" required />
+        </div>
+
+        <p id="auth-error" class="error-text hidden"></p>
+
+        <button id="auth-submit" type="submit" class="btn-primary">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Preview HTML Sandbox -->
+  <div id="preview-modal" class="overlay-screen hidden">
+    <div class="glass-card preview-box">
+      <div class="preview-header">
+        <h4>Preview HTML (Sandbox Aman)</h4>
+        <button id="btn-close-preview" class="btn-sm" type="button">Tutup ✕</button>
+      </div>
+      <iframe id="preview-frame" sandbox="allow-scripts" title="HTML Preview"></iframe>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Navbar -->
+    <header class="glass-nav top-bar">
+      <div class="top-brand">
+        <div class="logo-3d mini">F</div>
+        <div>
+          <h3>FIDZZ CHAT</h3>
+          <span id="user-badge" class="badge">User</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-theme" class="icon-btn" title="Ganti Tema">🌗</button>
+        <button id="btn-logout" class="icon-btn" title="Keluar">🚪</button>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="main-content">
+      <!-- View: Chats -->
+      <section id="view-chats" class="view active">
+        <div class="chat-layout">
+          <aside class="glass-panel chat-sidebar">
+            <div class="sidebar-header">
+              <h4>Percakapan</h4>
+              <button id="btn-new-chat" class="btn-sm" type="button">+ Chat Baru</button>
+            </div>
+            <div id="chat-list" class="list-container">
+              <p class="empty-state">Belum ada percakapan.</p>
+            </div>
+          </aside>
+
+          <div class="glass-panel chat-room">
+            <div id="chat-room-header" class="room-header">
+              <div>
+                <h4 id="active-chat-title">Pilih Percakapan</h4>
+                <small id="active-chat-sub">Real-time chat antar pengguna</small>
+              </div>
+            </div>
+            <div id="chat-messages" class="messages-area">
+              <p class="empty-state">Pilih atau mulai chat baru dengan nomor telepon pengguna lain.</p>
+            </div>
+            <form id="chat-form" class="chat-input-bar hidden">
+              <input id="chat-input" type="text" placeholder="Tulis pesan..." autocomplete="off" />
+              <button type="submit" class="btn-send">Kirim</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: AI Agent -->
+      <section id="view-ai" class="view">
+        <div class="glass-panel ai-container">
+          <div class="room-header">
+            <div>
+              <h4>AI Agent</h4>
+              <small>Gratis • Upload, Baca Kode & Download File</small>
+            </div>
+            <div class="ai-controls">
+              <select id="ai-model" class="glass-select">
+                <option value="gpt-4o-mini">GPT-4o Mini</option>
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="claude-3-5-sonnet">Claude 3.5 Sonnet</option>
+                <option value="deepseek-chat">DeepSeek Chat</option>
+              </select>
+              <button id="btn-ai-clear" class="btn-sm" type="button">Chat Baru</button>
+            </div>
+          </div>
+
+          <div id="ai-messages" class="messages-area">
+            <div class="bubble ai">
+              Halo! Saya <b>AI Agent</b> di FIDZZ CHAT. Upload file kode/dokumen atau minta saya buatkan file HTML, CSS, JS, Python, JSON — nanti langsung muncul tombol <b>Copy</b>, <b>Download</b>, dan <b>Preview</b>!
+            </div>
+          </div>
+
+          <div id="ai-file-chip" class="file-chip hidden">
+            <span id="ai-file-name">file.txt</span>
+            <button id="btn-remove-file" type="button">✕</button>
+          </div>
+
+          <form id="ai-form" class="chat-input-bar">
+            <input id="ai-file-input" type="file" class="hidden" accept=".txt,.html,.css,.js,.ts,.json,.py,.md,.xml,.csv,.sql" />
+            <button id="btn-upload-file" type="button" class="icon-btn" title="Upload File">📎</button>
+            <input id="ai-input" type="text" placeholder="Tanya AI atau minta buatkan website..." autocomplete="off" />
+            <button id="ai-send" type="submit" class="btn-send">Kirim</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- View: Settings & Developer Panel -->
+      <section id="view-settings" class="view">
+        <div class="settings-grid">
+          <div class="glass-panel setting-card">
+            <h4>Profil Akun</h4>
+            <p><b>Nama:</b> <span id="profile-name">-</span></p>
+            <p><b>Username:</b> <span id="profile-username">-</span></p>
+            <p><b>Nomor:</b> <span id="profile-phone">-</span></p>
+            <p><b>Role:</b> <span id="profile-role">user</span></p>
+          </div>
+
+          <div class="glass-panel setting-card">
+            <h4>Tampilan & Informasi</h4>
+            <p>Tema bisa diganti lewat tombol 🌗 di pojok kanan atas. Aplikasi responsif di HP, Tablet, Laptop & PC.</p>
+            <a
+              href="https://whatsapp.com/channel/0029Vb9QHXBKrWR0nkQjp11Q"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-wa small-btn"
+            >
+              Saluran WhatsApp Resmi
+            </a>
+          </div>
+
+          <!-- Panel Khusus Developer -->
+          <div id="dev-panel" class="glass-panel setting-card dev-card hidden">
+            <h4>🛡️ Panel Developer</h4>
+            <p>Kontrol Mode Maintenance global (langsung mengunci semua pengguna biasa).</p>
+            <div class="input-group">
+              <label>Pesan Maintenance</label>
+              <input id="dev-maint-msg" type="text" value="FIDZZ CHAT sedang dalam pemeliharaan. Gabung saluran WhatsApp untuk info selanjutnya." />
+            </div>
+            <button id="btn-toggle-maint" class="btn-danger" type="button">
+              Aktifkan Mode Maintenance
+            </button>
+            <p id="dev-status" class="status-text"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="glass-nav bottom-nav">
+      <button class="nav-btn active" data-target="view-chats" type="button">
+        <span>💬</span>
+        <small>Chats</small>
+      </button>
+      <button class="nav-btn" data-target="view-ai" type="button">
+        <span>✨</span>
+        <small>AI Agent</small>
+      </button>
+      <button class="nav-btn" data-target="view-settings" type="button">
+        <span>⚙️</span>
+        <small>Settings</small>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
